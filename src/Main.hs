@@ -7,11 +7,11 @@
 module Main where
 
 ----------------------------------------------------------------------------
+
 import Miso
-import Miso.Html (body_, br_, button_, div_, doctype_, head_, html_, link_, meta_, onClick, span_, title_, style_)
-import Miso.Html.Property (charset_, class_, classes_, content_, href_, name_, rel_)
+import Miso.Html (br_, button_, div_, onClick, span_)
+import Miso.Html.Property (class_, classes_)
 import Miso.Lens
-import CSS.Bulma (bulma_1_0_4)
 
 ----------------------------------------------------------------------------
 
@@ -23,7 +23,15 @@ data Action
   deriving (Show, Eq)
 
 -- NOTE: see https://github.com/haskell-miso/sampler/blob/main/app/Main.hs
+-- NOTE: `hs_start` export should be defined before main
+----------------------------------------------------------------------------
 
+-- | WASM export, required when compiling w/ the WASM backend.
+#ifdef WASM
+#ifndef INTERACTIVE
+foreign export javascript "hs_start" main :: IO ()
+#endif
+#endif
 ----------------------------------------------------------------------------
 
 -- | Entry point for a miso application
@@ -35,21 +43,18 @@ main = startApp defaultEvents app
 #endif
 ----------------------------------------------------------------------------
 
--- | WASM export, required when compiling w/ the WASM backend.
-#ifdef WASM
-#ifndef INTERACTIVE
-foreign export javascript "hs_start" main :: IO ()
-#endif
-#endif
-----------------------------------------------------------------------------
-
 -- | `vcomp` takes as arguments the initial model, update function, view function
 app :: App Int Action
-app = vcomp 0 updateModel viewModel
-
---    { -- FIXME: use Sheet instead and convert from css into Sheet
---      styles = [Href "https://cdn.jsdelivr.net/gh/pruger/tiny-brutalism-css/tiny-brutalism.css" True]
---    }
+app =
+  (vcomp 0 updateModel viewModel)
+    { -- NOTE: we fetch global style in index.html
+      --       this way style is fatched before app is initialized
+      -- styles =
+      --   [ Href "https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css" True
+      --   , Style cssUtils
+      --   ]
+      scripts = []
+    }
 
 ----------------------------------------------------------------------------
 
@@ -68,27 +73,24 @@ updateModel = \case
 viewModel :: () -> Int -> View Int Action
 viewModel _props x =
   vfrag
-    [ doctype_
-    , html_
-        []
-        [ head_ [] headView
-        , body_ [] bodyView
-        ]
-    ]
- where
-  headView=
-    [ meta_ [charset_ "utf8"]
-    , meta_ [name_ "viewport", content_ "width=device-width, initial-scale=1"]
-    , title_ [] ["Splitka"]
-    , style_ [] bulma_1_0_4
-    ]
-  bodyView =
-    [ button_ [class_ "button"] ["bok"]
-    , div_ [classes_ ["columns", "is-mobile"]]
-        [ div_ [classes_ ["column", "is-1"]] ["1"]
-        , div_ [classes_ ["column", "is-1"]] ["1"]
-        , div_ [classes_ ["column", "is-9"]] ["1"]
-        , div_ [classes_ ["column", "is-1", "has-text-right"]] ["1"]
+    [ div_
+        [classes_ ["columns", "is-mobile"]]
+        [ div_
+            [classes_ ["column", "is-1"]]
+            [ div_ [] ["Jul"]
+            , div_ [] ["18"]
+            ]
+        , div_ [classes_ ["column", "is-1"]] ["icon"]
+        , div_
+            [classes_ ["column", "is-9"]]
+            [ div_ [] ["Cuga pizza"]
+            , div_ [] ["You paid €32.00"]
+            ]
+        , div_
+            [classes_ ["column", "is-1", "has-text-right"]]
+            [ div_ [] ["you lent"]
+            , div_ [] ["€16.00"]
+            ]
         ]
     ]
 

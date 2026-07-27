@@ -1,4 +1,4 @@
-cabal-version: 2.2
+cabal-version: 3.0
 name: splitka
 version: 0.1.0.0
 synopsis: Splitka
@@ -11,12 +11,14 @@ flag interactive
   manual:
     True
 
+common warnings
+  ghc-options:
+    -funbox-strict-fields -O2 -ferror-spans -fspecialise-aggressively -Wall
+
 common options
   if arch(wasm32)
     ghc-options:
-      -no-hs-main
-      -optl-mexec-model=reactor
-      "-optl-Wl,--export=hs_start"
+      -no-hs-main -optl-mexec-model=reactor "-optl-Wl,--export=hs_start"
     cpp-options:
       -DWASM
     if flag (interactive)
@@ -28,14 +30,14 @@ common options
        -sEXPORTED_RUNTIME_METHODS=HEAP8
 
 executable app
-  hs-source-dir: src
   import:
-    options
+    options, warnings
   main-is:
     Main.hs
   build-depends:
     base, miso
+  hs-source-dirs:
+    src
   default-language:
     Haskell2010
   other-modules:
-    CSS.Bulma

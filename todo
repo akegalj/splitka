@@ -1,16 +1,18 @@
+# MVP
+
 input box similar as with splitwise:
 <input
-  type="text"
+  type="text"   -- this should probably be "number"
   placeholder="e.g. 12.34 or 12,34"
   pattern="^[0-9]+([.,][0-9]{1,2})?$"
   title="Please enter a number with up to 2 decimal places (dot or comma)."
   oninput="
     let v = this.value;
 
-    // keep digits + dot/comma only
+    // keep digits + dot/comma only     -- probably enforced via type="number"
     v = v.replace(/[^0-9.,]/g, '');
 
-    // allow only the first dot/comma as the decimal separator
+    // allow only the first dot/comma as the decimal separator  -- probably enforced via type="number"
     v = v.replace(/[.,](?=.*[.,])/g, '');
 
     // if a separator exists, keep only up to 2 digits after it
@@ -20,7 +22,26 @@ input box similar as with splitwise:
   "
 />
 
+* use localStorage (Miso.Storage) for client state (5mib) - should be enough for the start
+* setup pwa:
+  * distribution/installing and updating pwa app
+  * we can queue updates in app/ui
+  * app sends updates only when ui is active
+* setup browser history correctly
+
+# Phase2
+* use servant for backend
+* try opaleye for persistance (if not, use persistent+esqueleto)
+* pwa advanced:
+  * setup service/worker thread to send updates and sync
+  * setup service/worker thread to sync periodically
+
+# Phase3
+* setup sqlite wasm for bigger client state
+  * if this is setup then service/worker thread could update data (instead of ui thread)?
 * https://blog.jim-nielsen.com/2025/dont-forget-these-html-tags/
 
-* Make second version with miso + servant + opaleye + sqlite + browser state => works offline
-  * for notifications https://nativescript.org/  or maybe https://cordova.apache.org/plugins/ ?
+# Phase4
+* pwa pro:
+  * setup push notifications via browsers Push API
+* setup p2p mode with X (forgot the name of the library, but essentially p2p lib for browsers - read about it on HN - TODO update this)
