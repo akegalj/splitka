@@ -46,7 +46,7 @@ main = startApp defaultEvents app
 -- | `vcomp` takes as arguments the initial model, update function, view function
 app :: App Int Action
 app =
-  (vcomp 0 updateModel viewModel)
+  (component 0 updateModel viewModel)
     { -- NOTE: we fetch global style in index.html
       --       this way style is fatched before app is initialized
       -- styles =
@@ -59,7 +59,7 @@ app =
 ----------------------------------------------------------------------------
 
 -- | Updates model, optionally introduces side effects
-updateModel :: Action -> Effect parent props Int Action
+updateModel :: Action -> Effect context props Int Action
 updateModel = \case
   AddOne -> this += 1
   SubtractOne -> this -= 1
@@ -70,8 +70,8 @@ updateModel = \case
 ----------------------------------------------------------------------------
 
 -- | Constructs a virtual DOM from a model
-viewModel :: () -> Int -> View Int Action
-viewModel _props x =
+viewModel :: Int -> View context props Int Action
+viewModel _x =
   vfrag
     [ div_
         [classes_ ["columns", "is-mobile"]]
